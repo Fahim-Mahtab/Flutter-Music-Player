@@ -153,7 +153,7 @@ class _MusicScreenState extends State<MusicScreen> {
                 ),
               ],
             ),
-            SizedBox(height: 10),
+            SizedBox(height: 20),
             Expanded(
               child: BottomSheet(
                 onClosing: () {},
