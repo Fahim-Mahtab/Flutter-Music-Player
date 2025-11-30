@@ -1,5 +1,6 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:music_xo_player/data/music_data.dart';
 import '../model/music_model.dart';
 
 class MusicScreen extends StatefulWidget {
@@ -16,32 +17,11 @@ class _MusicScreenState extends State<MusicScreen> {
   Duration duration = Duration.zero;
   Duration position = Duration.zero;
   int currentSongIndex = 0;
-  final List<Song> _playlist = [
-    Song(
-      songName: "Song 1",
-      artiestName: "Artist 1",
-      songUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
-      durationSecond: 0, // optional fallback; actual duration comes from stream
-      albumArt: '',
-    ),
-    Song(
-      songName: "Song 2",
-      artiestName: "Artist 2",
-      songUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
-      durationSecond: 0,
-      albumArt: '',
-    ),
-    Song(
-      songName: "Song 3",
-      artiestName: "Artist 3",
-      songUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
-      durationSecond: 0,
-      albumArt: '',
-    ),
-  ];
+  late List<Song> playlist;
   @override
   void initState() {
     super.initState();
+    playlist = MusicData.playlist;
     _audioPlayer.onDurationChanged.listen((d) {
       //used to update the duration of the song when it
       // changes in the audio player and in the update ui
@@ -60,7 +40,11 @@ class _MusicScreenState extends State<MusicScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final currentSong = _playlist[currentSongIndex];
+    final currentSong = playlist[currentSongIndex];
+    //used to get the current song from the playlist
+    // based on the current song index
+
+
     return Scaffold(
       backgroundColor: Colors.grey[400],
       appBar: AppBar(
@@ -159,9 +143,9 @@ class _MusicScreenState extends State<MusicScreen> {
                 onClosing: () {},
                 builder: (BuildContext context) {
                   return ListView.builder(
-                    itemCount: _playlist.length,
+                    itemCount: playlist.length,
                     itemBuilder: (BuildContext context, index) {
-                      final song = _playlist[index];
+                      final song = playlist[index];
                       final isCurrent = index == currentSongIndex;
                       return ListTile(
                         onTap: () {
@@ -191,7 +175,7 @@ class _MusicScreenState extends State<MusicScreen> {
 
   Future<void> _playSong(int index) async {
     currentSongIndex = index;
-    final song = _playlist[index];
+    final song = playlist[index];
     setState(() {
       isPlaying = true;
       position = Duration.zero;
@@ -203,15 +187,15 @@ class _MusicScreenState extends State<MusicScreen> {
 
   Future<void> _nextSong() async {
     // Add this method to the _MusicScreenState class outside the build method
-    if (_playlist.isEmpty) return;
-    final nextSongIndex = (currentSongIndex + 1) % _playlist.length;
+    if (playlist.isEmpty) return;
+    final nextSongIndex = (currentSongIndex + 1) % playlist.length;
     // Calculate the index of the next song in the playlist and
     // used % this for loop
     await _playSong(nextSongIndex);
   }
 
   Future<void> _previousSong() async {
-    final previousSongIndex = (currentSongIndex - 1) % _playlist.length;
+    final previousSongIndex = (currentSongIndex - 1) % playlist.length;
     // Calculate the index of the previous song in the playlist and
     // used % this for loop
     await _playSong(previousSongIndex);
