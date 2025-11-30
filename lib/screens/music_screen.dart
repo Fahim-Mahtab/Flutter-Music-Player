@@ -23,8 +23,10 @@ class _MusicScreenState extends State<MusicScreen> {
     super.initState();
     playlist = MusicData.playlist;
     _audioPlayer.onDurationChanged.listen((d) {
+      // ekhane shob updated ui
       //used to update the duration of the song when it
       // changes in the audio player and in the update ui
+
       setState(() {
         duration = d;
       });
@@ -43,7 +45,6 @@ class _MusicScreenState extends State<MusicScreen> {
     final currentSong = playlist[currentSongIndex];
     //used to get the current song from the playlist
     // based on the current song index
-
 
     return Scaffold(
       backgroundColor: Colors.grey[400],
@@ -139,32 +140,125 @@ class _MusicScreenState extends State<MusicScreen> {
             ),
             SizedBox(height: 20),
             Expanded(
-              child: BottomSheet(
-                onClosing: () {},
-                builder: (BuildContext context) {
-                  return ListView.builder(
-                    itemCount: playlist.length,
-                    itemBuilder: (BuildContext context, index) {
-                      final song = playlist[index];
-                      final isCurrent = index == currentSongIndex;
-                      return ListTile(
-                        onTap: () {
-                          setState(() {
-                            currentSongIndex = index;
-                            isPlaying = true;
-                          });
-                          _playSong(index);
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(20),
+                    topRight: Radius.circular(20),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Row(
+                        children: [
+                          Icon(Icons.queue_music, color: Colors.blue),
+                          SizedBox(width: 8),
+                          Text(
+                            "Playlist",
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Spacer(),
+                          Text(
+                            "${playlist.length} songs",
+                            style: TextStyle(color: Colors.grey[600]),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: playlist.length,
+                        itemBuilder: (BuildContext context, index) {
+                          final song = playlist[index];
+                          final isCurrent = index == currentSongIndex;
+                          final serialNumber = index + 1;
+
+                          return Container(
+                            margin: EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isCurrent
+                                  ? Colors.blue.withOpacity(0.1)
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: ListTile(
+                              onTap: () {
+                                setState(() {
+                                  currentSongIndex = index;
+                                  isPlaying = true;
+                                });
+                                _playSong(index);
+                              },
+                              leading: CircleAvatar(
+                                backgroundColor: isCurrent
+                                    ? Colors.blue
+                                    : Colors.grey[300],
+                                child: Text(
+                                  serialNumber.toString().padLeft(
+                                    2,
+                                    '0',
+                                  ), // 01, 02, 03 format
+                                  style: TextStyle(
+                                    color: isCurrent
+                                        ? Colors.white
+                                        : Colors.black,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                              title: Text(
+                                song.songName,
+                                style: TextStyle(
+                                  fontWeight: isCurrent
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
+                                  color: isCurrent ? Colors.blue : Colors.black,
+                                ),
+                              ),
+                              subtitle: Text(
+                                song.artiestName,
+                                style: TextStyle(
+                                  color: isCurrent
+                                      ? Colors.blue
+                                      : Colors.grey[600],
+                                ),
+                              ),
+                              trailing: isCurrent
+                                  ? Container(
+                                      padding: EdgeInsets.all(6),
+                                      decoration: BoxDecoration(
+                                        color: Colors.blue,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Icon(
+                                        isPlaying
+                                            ? Icons.pause
+                                            : Icons.play_arrow,
+                                        color: Colors.white,
+                                        size: 16,
+                                      ),
+                                    )
+                                  : Icon(
+                                      Icons.play_arrow,
+                                      color: Colors.grey[400],
+                                    ),
+                            ),
+                          );
                         },
-                        leading: Icon(Icons.music_note),
-                        title: Text(song.songName),
-                        subtitle: Text(song.artiestName),
-                        trailing: isCurrent
-                            ? Icon(isPlaying ? Icons.pause : Icons.play_arrow)
-                            : null,
-                      );
-                    },
-                  );
-                },
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
